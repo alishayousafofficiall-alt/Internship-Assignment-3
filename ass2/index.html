@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Drag & Drop Uploader</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+
+<link rel="stylesheet" href="style.css">
+ 
+</head>
+<body>
+  
+   <nav class="navbar">
+  <!-- Left Links -->
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="usage.html">Usage</a>
+    <a href="game.html">Game</a>
+  </div>
+
+  <!-- Right Actions -->
+  <div class="nav-actions">
+     <button id="modeToggle" class="btn-mode"><i class="bi bi-moon-fill"></i> Dark Mode</button>
+     <a href="signin.html">Signin</a>
+    <a href="signup.html">Signup</a>
+  </div>
+</nav>
+  <div class="container">
+    <h1><i class="bi bi-palette"></i>Interactive Drag & Drop Uploader</h1>
+
+    <div id="drop" class="drop-zone">
+      <p>Drag & Drop images here</p>
+      <small>or click to browse • JPG / PNG / GIF</small>
+      <input id="inputFiles" type="file" accept="image/jpeg,image/png,image/gif" multiple style="display:none;">
+    </div>
+
+    <div class="buttons-row">
+      <button id="clearSaved" class="btn">Clear saved images</button>
+    </div>
+
+    <div id="err" class="error"></div>
+
+    <div id="preview" class="preview" aria-live="polite"></div>
+  </div>
+
+  <!-- Simple Footer -->
+<footer class="footer">
+  <p>&copy; 2025 YourApp. All rights reserved.</p>
+</footer>
+<script>
+    const drop = document.getElementById('drop');
+    const input = document.getElementById('inputFiles');
+    const preview = document.getElementById('preview');
+    const err = document.getElementById('err');
+    const clearSavedBtn = document.getElementById('clearSaved');
+
+    const STORAGE_KEY = 'uploader_images_v1';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      saved.forEach(item => addCard(item.src, true, item.name));
+    });
+
+    drop.addEventListener('click', () => input.click());
+    drop.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      drop.classList.add('dragover');
+    });
+    drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      drop.classList.remove('dragover');
+      const dt = e.dataTransfer;
+      if (dt && dt.files) handleFiles(dt.files);
+    });
+
+    input.addEventListener('change', () => handleFiles(input.files));
+
+    function handleFiles(fileList) {
+      err.style.display = 'none';
+      const files = Array.from(fileList);
+      files.forEach(file => {
+        if (!file.type.match(/image\/(jpeg|png|gif)/)) {
+          showError('Invalid file type — only JPG / PNG / GIF allowed');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => addCard(e.target.result, false, file.name);
+        reader.readAsDataURL(file);
+      });
+      input.value = '';
+    }
+
+    function showError(text) {
+      err.textContent = text;
+      err.style.display = 'block';
+      setTimeout(() => err.style.display = 'none', 3500);
+    }
+
+    function addCard(dataUrl, fromStorage = false, filename = 'image') {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const rem = document.createElement('div');
+      rem.className = 'remove';
+      rem.innerHTML = '×';
+      rem.title = 'Remove image';
+      rem.addEventListener('click', () => {
+        card.remove();
+        removeFromStorage(dataUrl);
+      });
+
+      const thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.alt = filename || 'uploaded image';
+      thumb.appendChild(img);
+
+      const fname = document.createElement('div');
+      fname.className = 'fname';
+      fname.textContent = filename;
+
+      const pwrap = document.createElement('div');
+      pwrap.className = 'progress-wrap';
+      const prog = document.createElement('div');
+      prog.className = 'progress';
+      pwrap.appendChild(prog);
+
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+
+      const g = makeChip('<i class="bi bi-circle-half"></i> Grayscale', () => 
+        img.style.filter = toggleFilter(img.style.filter, 'grayscale(100%)')
+      );
+
+      const b = makeChip('<i class="bi bi-brightness-high-fill"></i> Brightness', () => 
+        img.style.filter = toggleFilter(img.style.filter, 'brightness(150%)')
+      );
+
+      const bl = makeChip('<i class="bi bi-cloud-haze2"></i> Blur', () => 
+        img.style.filter = toggleFilter(img.style.filter, 'blur(3px)')
+      );
+
+      const r = makeChip('<i class="bi bi-arrow-counterclockwise"></i> Reset', () => 
+        img.style.filter = 'none'
+      );
+
+      chips.append(g, b, bl, r);
+
+      card.appendChild(rem);
+      card.appendChild(thumb);
+      card.appendChild(fname);
+      card.appendChild(pwrap);
+      card.appendChild(chips);
+
+      preview.appendChild(card);
+
+      if (fromStorage) {
+        prog.style.width = '100%';
+      } else {
+        simulateProgress(prog, dataUrl, filename);
+      }
+    }
+
+    // 🔥 FIXED HERE
+    function makeChip(text, fn) {
+      const c = document.createElement('div');
+      c.className = 'chip';
+      c.innerHTML = text;   // ab icon + text dono render honge
+      c.addEventListener('click', fn);
+      return c;
+    }
+
+    function toggleFilter(curr, token) {
+      if (!curr) curr = '';
+      if (curr.includes(token)) {
+        return curr.replace(token, '').trim() || 'none';
+      } else {
+        if (curr === 'none') return token;
+        return (curr + ' ' + token).trim();
+      }
+    }
+
+    function simulateProgress(progEl, dataUrl, filename) {
+      let val = 0;
+      progEl.style.width = '0%';
+      const id = setInterval(() => {
+        val += Math.floor(Math.random() * 10) + 5;
+        if (val >= 100) {
+          val = 100;
+          progEl.style.width = val + '%';
+          clearInterval(id);
+          saveToStorage(dataUrl, filename);
+        } else {
+          progEl.style.width = val + '%';
+        }
+      }, 150);
+    }
+
+    function saveToStorage(src, name) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        arr.push({ src, name });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function removeFromStorage(src) {
+      try {
+        let arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        arr = arr.filter(it => it.src !== src);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    clearSavedBtn.addEventListener('click', () => {
+      if (!confirm('Are you sure you want to clear all saved images?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      preview.innerHTML = '';
+    });
+
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => e.preventDefault());
+
+    // Dark/Light Mode
+    const toggle = document.getElementById("modeToggle");
+    const root = document.documentElement;
+    if(localStorage.getItem("mode")==="dark"){ 
+      root.classList.add("dark"); 
+      toggle.textContent=" Light Mode";
+    }
+    toggle.addEventListener("click", ()=>{
+      if(root.classList.contains("dark")){
+        root.classList.remove("dark"); 
+        toggle.textContent=" Dark Mode"; 
+        localStorage.setItem("mode","light");
+      } else {
+        root.classList.add("dark"); 
+        toggle.textContent=" Light Mode"; 
+        localStorage.setItem("mode","dark");
+      }
+    });
+</script>

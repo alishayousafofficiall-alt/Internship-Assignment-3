@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+ <nav class="navbar">
+  <!-- Left Links -->
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="usage.html">Usage</a>
+    <a href="game.html">Game</a>
+  </div>
+
+  <!-- Right Actions -->
+  <div class="nav-actions">
+     <button id="modeToggle" class="btn-mode"><i class="bi bi-moon-fill"></i> Dark Mode</button>
+  </div>
+</nav>
+
+
+
+<!-- Sign Up Card -->
+<div class="auth-card">
+  <h2>Sign Up</h2>
+  <input type="text" placeholder="Full Name" required>
+  <input type="email" placeholder="Email" required>
+  <input type="password" placeholder="Password" required>
+  <button class="btn btn-signin" id="signupBtn">Sign Up</button>
+  <div id="msg" class="msg"></div> <!-- Message area -->
+  <p style="margin-top:15px;">Already have an account? <a href="signin.html">Sign In</a></p>
+</div>
+
+
+<!-- Simple Footer -->
+<footer class="footer">
+  <p>&copy; 2025 YourApp. All rights reserved.</p>
+</footer>
+
+<script>
+  // Sign Up button click
+const signupBtn = document.getElementById("signupBtn");
+const msg = document.getElementById("msg");
+
+signupBtn.addEventListener("click", (e) => {
+  e.preventDefault(); // Prevent form submission if inside form
+  // Simple validation (optional)
+  const inputs = document.querySelectorAll(".auth-card input");
+  let allFilled = true;
+  inputs.forEach(input => {
+    if(!input.value.trim()) allFilled = false;
+  });
+
+  if(!allFilled){
+    msg.textContent = "Please fill all fields!";
+    msg.style.backgroundColor = "#dc3545"; // red for error
+    msg.style.display = "block";
+    setTimeout(()=> msg.style.display="none", 3000);
+    return;
+  }
+
+  // Show success message
+  msg.textContent = "Account created successfully!";
+  msg.style.backgroundColor = "#28a745"; // green
+  msg.style.display = "block";
+
+  // Clear inputs
+  inputs.forEach(input => input.value = "");
+
+  // Hide message after 3 sec
+  setTimeout(()=> msg.style.display="none", 3000);
+});
+
+// Dark/Light Mode
+const toggle = document.getElementById("modeToggle");
+const root = document.documentElement;
+if(localStorage.getItem("mode")==="dark"){ root.classList.add("dark"); toggle.textContent=" Light Mode";}
+toggle.addEventListener("click", ()=>{
+  if(root.classList.contains("dark")){
+    root.classList.remove("dark"); toggle.textContent=" Dark Mode"; localStorage.setItem("mode","light");
+  } else {
+    root.classList.add("dark"); toggle.textContent=" Light Mode"; localStorage.setItem("mode","dark");
+  }
+});
+</script>
+
+</body>
+</html>

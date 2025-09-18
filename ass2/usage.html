@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usage - Interactive App</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="usage.html" class="active">Usage</a>
+      <a href="game.html">Game</a>
+    </div>
+    <div class="nav-actions">
+      <button id="modeToggle" class="btn-mode"><i class="bi bi-moon-fill"></i> Dark Mode</button>
+      <a href="signin.html">Signin</a>
+      <a href="signup.html">Signup</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>How to Use This App</h1>
+    <h3>1. Drag & Drop Uploader</h3>
+    <ol>
+      <li>Go to the Home page.</li>
+      <li>Drag your image files into the uploader area or click to browse.</li>
+      <li>Preview the uploaded images and see the progress bar.</li>
+      <li>Use the chips below each image to apply filters (Grayscale, Brightness, Blur) or reset.</li>
+      <li>You can remove an image or clear all saved images using the buttons provided.</li>
+    </ol>
+
+    <h3>2. Puzzle Game</h3>
+    <ol>
+      <li>Go to the Game page.</li>
+      <li>Upload an image or drag & drop one.</li>
+      <li>The image will split into a 3x3 puzzle.</li>
+      <li>Drag and swap pieces to solve the puzzle.</li>
+      <li>Click "Solve This" button to check if the puzzle is solved.</li>
+    </ol>
+    <p>Enjoy interacting with images and puzzles!<i class="bi bi-image"></i><i class="bi bi-puzzle"></i>
+</p>
+  </div>
+<!-- Simple Footer -->
+<footer class="footer">
+  <p>&copy; 2025 YourApp. All rights reserved.</p>
+</footer>
+  <script>
+  // Dark/Light Mode (same as other pages)
+  const toggle = document.getElementById("modeToggle");
+  const root = document.documentElement;
+  if(localStorage.getItem("mode")==="dark"){ 
+    root.classList.add("dark"); 
+    toggle.textContent=" Light Mode";
+  }
+  toggle.addEventListener("click", ()=>{
+    if(root.classList.contains("dark")){
+      root.classList.remove("dark"); 
+      toggle.textContent=" Dark Mode"; 
+      localStorage.setItem("mode","light");
+    } else {
+      root.classList.add("dark"); 
+      toggle.textContent=" Light Mode"; 
+      localStorage.setItem("mode","dark");
+    }
+  });
+  </script>
+</body>
+</html>
